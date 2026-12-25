@@ -25,6 +25,27 @@ Clients / Refund Agent
                                      └─────────────────────┘
 ```
 
+## Data Model (Supabase Postgres + `pgvector`)
+
+Defined in `supabase/schema.sql`:
+
+| Table | Purpose | Key Columns |
+| :--- | :--- | :--- |
+| `teams` | Multi-tenant policies & budgets | `id`, `name`, `routing_policy`, `rpm_limit`, `budget_inr`, `spent_inr`, `token_budget`, `tokens_used`, `blocked_topics[]`, `cache_threshold`, `cache_ttl_seconds`, `shadow_enabled` |
+| `api_keys` | Virtual team keys (hashed) | `id`, `team_id` (FK), `key_hash` (SHA-256), `key_prefix`, `rpm_override`, `active` |
+| `semantic_cache` | Per-team `pgvector` cache | `id`, `team_id` (FK), `model_policy`, `embedding vector(768)`, `response_json`, `hits`, `expires_at` |
+| `traces` | Async request telemetry | `request_id`, `team_id`, `resolved_provider`, `resolved_model`, `status_code`, `total_tokens`, `cost_inr`, `latency_ms`, `gateway_overhead_ms`, `cache_hit`, `fallback_used`, `pii_redacted`, `schema_repaired`, `is_shadow` |
+| `prompts` & `prompt_versions` | Versioned prompt registry | `slug`, `live_version`, `version`, `template`, `variables[]` |
+| `eval_datasets` & `eval_runs` | Prompt & model benchmarks | `prompt_slug`, `config`, `results`, `summary` (accuracy, latency, cost) |
+| `mock_orders` | Reference Refund Agent DB | `order_id`, `customer_name`, `amount_inr`, `status`, `delivery_delay_mins`, `refund_amount_inr` |
+
+## Key Architectural Trade-offs
+
+- **Node.js + Fastify vs Go/Python:** Chosen for single-language velocity across gateway + Next.js UI with sub-10ms event-loop overhead on SSE streaming. Trade-off: heavy CPU regex/JSON work must stay lean (and scales horizontally via stateless replicas).
+- **Supabase `pgvector` vs dedicated Qdrant:** One managed Postgres database for control plane, traces, and vector cache eliminates cross-service ops and keeps hosting reliable through Jan 31. Trade-off: needs an HNSW index at 10x scale.
+- **Redis Streams (with in-memory fallback) vs Kafka:** Zero-ops async trace decoupling that never blocks the hot path, while still running locally with zero external dependencies when `REDIS_URL` is unset.
+- **Virtual API Keys (SHA-256 hashed) vs Raw Provider Keys:** Teams never see `GEMINI_API_KEY` or `GROQ_API_KEY`; revoking or throttling a team takes one DB/cache update without rotating provider credentials.
+
 ## Walkthrough Deep-Dive Questions
 
 ### 1. Where does the hot path end?

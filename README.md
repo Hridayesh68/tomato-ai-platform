@@ -137,6 +137,18 @@ curl -X POST https://tomato-gateway-production.up.railway.app/v1/chat/completion
 
 ---
 
+## Test Logins & Demo Credentials
+
+No login wall is required on the Admin UI (`https://tomato-ai-platform.vercel.app`) so evaluators can inspect all tabs immediately:
+- **Default Virtual API Key:** Auto-seeded on gateway startup (`refund-support` team) and auto-populated in the **Refund Agent** and **Chaos & PII Tester** tabs.
+- **Create a Fresh Key Anytime:** Use the **Teams & Budgets** tab or `POST /api/eval/team` (returns `{"api_key": "tmt_live_..."}`).
+- **Mock Order IDs for Refund Agent (M8):** `TOM-1001` (delayed 65m, ₹840), `TOM-1002` (delivered, missing item, ₹420), `TOM-1003` (cancelled, ₹1290), `TOM-1004` (already refunded, ₹350).
+
+## AI Usage Log
+
+- **Tooling used:** Antigravity AI coding assistant (Gemini) for architecture planning, monorepo scaffolding, Fastify gateway modules, Next.js dashboard, Supabase `pgvector` schema, automated test suite, and Railway/Vercel deployment verification.
+- **Human review & verification:** Reviewed all data-plane routing, circuit breaker state transitions, PII regexes (including Hindi Devanagari normalization), semantic cache tenant isolation, and live end-to-end `curl` checks against Groq and Gemini.
+
 ## Deployment Guide
 
 1. **Database (Supabase):** Create a Postgres project and execute `supabase/schema.sql`.
