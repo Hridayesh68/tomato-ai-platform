@@ -1,0 +1,15 @@
+{
+  "name": "tomato-ai-platform",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/gateway",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:gateway": "npm --workspace=apps/gateway run dev",
+    "dev:web": "npm --workspace=apps/web run dev",
+    "test:gateway": "npm --workspace=apps/gateway test",
+    "loadtest": "node scripts/loadtest.mjs"
+  }
+}
