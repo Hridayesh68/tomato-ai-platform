@@ -7,6 +7,7 @@
     "apps/web"
   ],
   "scripts": {
+    "start": "node apps/gateway/src/server.js",
     "dev:gateway": "npm --workspace=apps/gateway run dev",
     "dev:web": "npm --workspace=apps/web run dev",
     "test:gateway": "npm --workspace=apps/gateway test",
