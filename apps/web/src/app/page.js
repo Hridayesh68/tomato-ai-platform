@@ -124,7 +124,7 @@ export default function HomePage() {
         body: JSON.stringify({
           prompt_slug: 'refund-resolution',
           versions: [1, 2],
-          models: ['openai/gpt-oss-20b', 'gemini-2.5-flash'],
+          models: ['openai/gpt-oss-20b', 'gemini-3.5-flash-lite'],
         }),
       });
       await refreshAll();

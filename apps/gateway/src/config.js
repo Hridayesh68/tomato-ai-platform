@@ -26,13 +26,12 @@ export const PROVIDERS = {
     embeddingUrl: 'https://generativelanguage.googleapis.com/v1beta/models/text-embedding-004:embedContent',
     apiKey: () => config.geminiApiKey,
     models: {
-      cheapest: 'gemini-2.5-flash',
-      fastest: 'gemini-2.5-flash',
-      best_quality: 'gemini-2.5-pro',
+      cheapest: 'gemini-3.5-flash-lite',
+      fastest: 'gemini-3.5-flash-lite',
+      best_quality: 'gemini-3.5-flash-lite',
     },
     pricingInrPer1M: {
-      'gemini-2.5-flash': { input: 12.75, output: 51.0 },
-      'gemini-2.5-pro': { input: 106.25, output: 850.0 },
+      'gemini-3.5-flash-lite': { input: 8.5, output: 34.0 },
     },
   },
   groq: {
@@ -58,8 +57,7 @@ export const ROUTING_POLICIES = {
 };
 
 export const KNOWN_MODELS = new Map([
-  ['gemini-2.5-flash', 'gemini'],
-  ['gemini-2.5-pro', 'gemini'],
+  ['gemini-3.5-flash-lite', 'gemini'],
   ['openai/gpt-oss-20b', 'groq'],
   ['openai/gpt-oss-120b', 'groq'],
 ]);
