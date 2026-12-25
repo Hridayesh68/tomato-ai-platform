@@ -13,7 +13,7 @@ export const config = {
   enableEvalHooks: (process.env.ENABLE_EVAL_HOOKS || 'true').toLowerCase() === 'true',
   adminSecret: process.env.ADMIN_API_SECRET || 'tomato-admin-dev-secret',
   geminiApiKey: process.env.GEMINI_API_KEY || '',
-  xaiApiKey: process.env.XAI_API_KEY || '',
+  groqApiKey: process.env.GROQ_API_KEY || '',
   mockProviders: (process.env.MOCK_PROVIDERS || 'false').toLowerCase() === 'true',
   requestTimeoutMs: Number(process.env.PROVIDER_TIMEOUT_MS || 25000),
 };
@@ -35,33 +35,33 @@ export const PROVIDERS = {
       'gemini-2.5-pro': { input: 106.25, output: 850.0 },
     },
   },
-  grok: {
-    name: 'grok',
-    baseUrl: 'https://api.x.ai/v1/chat/completions',
-    apiKey: () => config.xaiApiKey,
+  groq: {
+    name: 'groq',
+    baseUrl: 'https://api.groq.com/openai/v1/chat/completions',
+    apiKey: () => config.groqApiKey,
     models: {
-      cheapest: 'grok-3-mini',
-      fastest: 'grok-3-mini',
-      best_quality: 'grok-3',
+      cheapest: 'llama-3.1-8b-instant',
+      fastest: 'llama-3.1-8b-instant',
+      best_quality: 'llama-3.3-70b-versatile',
     },
     pricingInrPer1M: {
-      'grok-3-mini': { input: 25.5, output: 42.5 },
-      'grok-3': { input: 255.0, output: 1275.0 },
+      'llama-3.1-8b-instant': { input: 4.25, output: 6.8 },
+      'llama-3.3-70b-versatile': { input: 50.15, output: 67.15 },
     },
   },
 };
 
 export const ROUTING_POLICIES = {
-  cheapest: ['gemini', 'grok'],
-  fastest: ['gemini', 'grok'],
-  best_quality: ['grok', 'gemini'],
+  cheapest: ['groq', 'gemini'],
+  fastest: ['groq', 'gemini'],
+  best_quality: ['gemini', 'groq'],
 };
 
 export const KNOWN_MODELS = new Map([
   ['gemini-2.5-flash', 'gemini'],
   ['gemini-2.5-pro', 'gemini'],
-  ['grok-3-mini', 'grok'],
-  ['grok-3', 'grok'],
+  ['llama-3.1-8b-instant', 'groq'],
+  ['llama-3.3-70b-versatile', 'groq'],
 ]);
 
 export function calculateCostInr(providerName, model, promptTokens = 0, completionTokens = 0) {

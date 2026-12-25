@@ -124,7 +124,7 @@ export default function HomePage() {
         body: JSON.stringify({
           prompt_slug: 'refund-resolution',
           versions: [1, 2],
-          models: ['gemini-2.5-flash', 'grok-3-mini'],
+          models: ['llama-3.1-8b-instant', 'gemini-2.5-flash'],
         }),
       });
       await refreshAll();
@@ -431,8 +431,8 @@ export default function HomePage() {
             <input className="input mono" placeholder="Virtual API Key" value={agentKey} onChange={(e) => setAgentKey(e.target.value)} />
             <select className="select" value={pgChaos} onChange={(e) => setPgChaos(e.target.value)}>
               <option value="">No Chaos (Normal Routing)</option>
-              <option value="gemini">X-Tomato-Chaos: fail-provider=gemini (Force Fallback to Grok)</option>
-              <option value="grok">X-Tomato-Chaos: fail-provider=grok (Force Fallback to Gemini)</option>
+              <option value="gemini">X-Tomato-Chaos: fail-provider=gemini (Force Fallback to Groq)</option>
+              <option value="groq">X-Tomato-Chaos: fail-provider=groq (Force Fallback to Gemini)</option>
             </select>
             <textarea className="textarea" rows={3} value={pgPrompt} onChange={(e) => setPgPrompt(e.target.value)} />
             <button className="btn" disabled={pgBusy} type="submit">{pgBusy ? 'Sending...' : 'Send /v1/chat/completions'}</button>

@@ -13,11 +13,11 @@ await seedDefaults();
 startTraceWorker();
 const app = buildServer();
 
-test('GET /api/eval/providers returns gemini and grok', async () => {
+test('GET /api/eval/providers returns gemini and groq', async () => {
   const res = await app.inject({ method: 'GET', url: '/api/eval/providers' });
   assert.equal(res.statusCode, 200);
   const body = res.json();
-  assert.deepEqual(body.providers.sort(), ['gemini', 'grok']);
+  assert.deepEqual(body.providers.sort(), ['gemini', 'groq']);
 });
 
 test('POST /api/eval/team creates team and returns api_key; unknown model routes by policy', async () => {
@@ -37,7 +37,7 @@ test('POST /api/eval/team creates team and returns api_key; unknown model routes
     payload: { model: 'auto', messages: [{ role: 'user', content: 'Hello Tomato!' }] },
   });
   assert.equal(cRes.statusCode, 200);
-  assert.equal(cRes.headers['x-tomato-provider'], 'gemini');
+  assert.equal(cRes.headers['x-tomato-provider'], 'groq');
   assert.equal(cRes.headers['x-tomato-cache'], 'MISS');
 
   // Second identical call hits semantic cache
@@ -51,7 +51,7 @@ test('POST /api/eval/team creates team and returns api_key; unknown model routes
   assert.equal(cRes2.headers['x-tomato-cache'], 'HIT');
 });
 
-test('Chaos header X-Tomato-Chaos forces fallback to grok and still succeeds', async () => {
+test('Chaos header X-Tomato-Chaos forces fallback to gemini and still succeeds', async () => {
   const tRes = await app.inject({ method: 'POST', url: '/api/eval/team', payload: { rpm: 20 } });
   const { api_key } = tRes.json();
 
@@ -60,12 +60,12 @@ test('Chaos header X-Tomato-Chaos forces fallback to grok and still succeeds', a
     url: '/v1/chat/completions',
     headers: {
       authorization: `Bearer ${api_key}`,
-      'x-tomato-chaos': 'fail-provider=gemini',
+      'x-tomato-chaos': 'fail-provider=groq',
     },
     payload: { model: 'auto', messages: [{ role: 'user', content: 'Test chaos fallback' }] },
   });
   assert.equal(res.statusCode, 200);
-  assert.equal(res.headers['x-tomato-provider'], 'grok');
+  assert.equal(res.headers['x-tomato-provider'], 'gemini');
   assert.equal(res.headers['x-tomato-fallback'], 'true');
 });
 
