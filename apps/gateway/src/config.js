@@ -40,13 +40,13 @@ export const PROVIDERS = {
     baseUrl: 'https://api.groq.com/openai/v1/chat/completions',
     apiKey: () => config.groqApiKey,
     models: {
-      cheapest: 'llama-3.1-8b-instant',
-      fastest: 'llama-3.1-8b-instant',
-      best_quality: 'llama-3.3-70b-versatile',
+      cheapest: 'openai/gpt-oss-20b',
+      fastest: 'openai/gpt-oss-20b',
+      best_quality: 'openai/gpt-oss-120b',
     },
     pricingInrPer1M: {
-      'llama-3.1-8b-instant': { input: 4.25, output: 6.8 },
-      'llama-3.3-70b-versatile': { input: 50.15, output: 67.15 },
+      'openai/gpt-oss-20b': { input: 6.0, output: 25.0 },
+      'openai/gpt-oss-120b': { input: 12.75, output: 51.0 },
     },
   },
 };
@@ -60,8 +60,8 @@ export const ROUTING_POLICIES = {
 export const KNOWN_MODELS = new Map([
   ['gemini-2.5-flash', 'gemini'],
   ['gemini-2.5-pro', 'gemini'],
-  ['llama-3.1-8b-instant', 'groq'],
-  ['llama-3.3-70b-versatile', 'groq'],
+  ['openai/gpt-oss-20b', 'groq'],
+  ['openai/gpt-oss-120b', 'groq'],
 ]);
 
 export function calculateCostInr(providerName, model, promptTokens = 0, completionTokens = 0) {
