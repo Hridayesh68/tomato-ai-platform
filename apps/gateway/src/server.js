@@ -15,7 +15,10 @@ import { handleMcpRequest } from './mcp.js';
 
 export function buildServer() {
   const app = Fastify({ logger: false });
-  app.register(cors, { origin: true });
+  app.register(cors, {
+    origin: true,
+    exposedHeaders: ['X-Tomato-Provider', 'X-Tomato-Fallback', 'X-Tomato-Cache', 'X-Tomato-Cache-Similarity', 'Retry-After'],
+  });
 
   app.get('/health', async () => ({
     status: 'ok',
