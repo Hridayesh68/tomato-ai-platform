@@ -399,7 +399,28 @@ export default function HomePage() {
               <textarea className="textarea" rows={3} value={agentInput} onChange={(e) => setAgentInput(e.target.value)} />
               <button className="btn" disabled={agentBusy} type="submit">{agentBusy ? 'Agent Thinking...' : 'Send to Refund Agent'}</button>
             </form>
-            {agentOutput && <pre style={{ marginTop: 12 }}>{JSON.stringify(agentOutput, null, 2)}</pre>}
+            {agentOutput && (
+              <div style={{ marginTop: 12 }}>
+                <div style={{ marginBottom: 8 }}>
+                  <strong>Agent Reply</strong> (Prompt v{agentOutput.prompt_version || 1} · {agentOutput.model || 'auto'}):
+                  <div style={{ background: 'var(--surface-2)', padding: 10, borderRadius: 8, marginTop: 6 }}>
+                    {agentOutput.reply || agentOutput.error || 'No reply'}
+                  </div>
+                </div>
+                {Array.isArray(agentOutput.tool_steps) && agentOutput.tool_steps.length > 0 && (
+                  <div style={{ marginBottom: 8 }}>
+                    <strong>Tool Steps ({agentOutput.tool_steps.length}):</strong>
+                    {agentOutput.tool_steps.map((s, idx) => (
+                      <div key={idx} className="mono" style={{ background: '#090b10', border: '1px solid var(--border)', borderRadius: 8, padding: 8, marginTop: 6 }}>
+                        <div>Step {idx + 1}: <strong>{s.tool}</strong>({JSON.stringify(s.args)})</div>
+                        <div className="muted" style={{ marginTop: 4 }}>Result: {JSON.stringify(s.result)}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <pre>{JSON.stringify(agentOutput, null, 2)}</pre>
+              </div>
+            )}
           </div>
 
           <div className="card">
@@ -426,7 +447,15 @@ export default function HomePage() {
 
       {tab === 'playground' && (
         <div className="card">
-          <h3>Live Chaos & PII Redaction Tester</h3>
+          <h3>Live Chaos &amp; PII Redaction Tester</h3>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+            <button type="button" className="btn btn-secondary" onClick={() => { setPgChaos(''); setPgPrompt('Hi, my phone is 9876543210 and PAN is ABCDE1234F. Where is my order?'); }}>
+              1. PII Redaction Preset
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={() => { setPgChaos('groq'); setPgPrompt('Test chaos fallback to Gemini'); }}>
+              2. Chaos Fallback (Fail Groq)
+            </button>
+          </div>
           <form onSubmit={handlePlayground}>
             <input className="input mono" placeholder="Virtual API Key" value={agentKey} onChange={(e) => setAgentKey(e.target.value)} />
             <select className="select" value={pgChaos} onChange={(e) => setPgChaos(e.target.value)}>
@@ -437,7 +466,17 @@ export default function HomePage() {
             <textarea className="textarea" rows={3} value={pgPrompt} onChange={(e) => setPgPrompt(e.target.value)} />
             <button className="btn" disabled={pgBusy} type="submit">{pgBusy ? 'Sending...' : 'Send /v1/chat/completions'}</button>
           </form>
-          {pgOutput && <pre style={{ marginTop: 12 }}>{JSON.stringify(pgOutput, null, 2)}</pre>}
+          {pgOutput && (
+            <div style={{ marginTop: 12 }}>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+                <span className={`badge ${pgOutput.status === 200 ? 'badge-ok' : ''}`}>HTTP {pgOutput.status}</span>
+                <span className="badge">Provider: {pgOutput.provider || '-'}</span>
+                <span className="badge">Cache: {pgOutput.cache || '-'}</span>
+                <span className="badge">Fallback: {pgOutput.fallback || 'false'}</span>
+              </div>
+              <pre>{JSON.stringify(pgOutput, null, 2)}</pre>
+            </div>
+          )}
         </div>
       )}
     </div>
